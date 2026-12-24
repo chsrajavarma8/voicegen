@@ -226,8 +226,8 @@ function Setup({ os }: { os: OS }) {
 
       <Card id="voices-h" title="Voices and downloads">
         <p className="mb-3 text-[14px]">
-          The installer includes 10 Telugu voices and 7 English voices (six American, one British). 189 more voices in 58
-          languages can be downloaded from the official Piper voice collection.
+          The installer includes 10 Telugu voices and 7 English voices (six American, one British). 189 more voices in 58 languages can be downloaded from the
+          official Piper voice collection.
         </p>
         <Steps
           steps={[

@@ -25,6 +25,14 @@ if (process.argv.includes("--clean-env")) console.log("    clean environment:", 
 const env = defaults ? base : { ...base, VOICEGEN_DATA_DIR: path.join(tmp, "data"), VOICEGEN_OUTPUT_DIR: path.join(tmp, "outputs") };
 if (defaults) { delete env.VOICEGEN_DATA_DIR; delete env.VOICEGEN_OUTPUT_DIR; }
 const ok = (c, m) => { if (!c) throw new Error("FAILED: " + m); console.log("ok  " + m); };
+// wait for a result; on timeout print what the window shows (alerts, errors, status) so the failure is explained
+async function waitFor(page, locator, timeout, what) {
+  try { await locator.waitFor({ timeout }); } catch (e) {
+    const alerts = await page.locator('[role=alert], [role=status]').allInnerTexts().catch(() => []);
+    console.log(`FAILED waiting for ${what}. URL ${page.url()}\nWindow shows:\n${alerts.join("\n---\n").slice(0, 3000)}`);
+    throw e;
+  }
+}
 const WIN = process.platform === "win32";
 const enginePids = () => {
   if (WIN) return execSync('tasklist /FI "IMAGENAME eq voicegen-engine.exe" /FO CSV /NH', { encoding: "utf8" }).split("\n").filter((l) => l.includes("voicegen-engine")).map((l) => l.split('","')[1]);
@@ -92,8 +100,10 @@ if (!process.argv.includes("--no-crash")) {
   ok(engines() === before + 1 && !enginePids().includes(victim), "a new engine replaced the crashed one");
   await page.getByLabel("Text", { exact: true }).fill("Back after a restart.");
   await page.getByRole("button", { name: "Generate speech" }).click();
-  await page.getByRole("heading", { name: "Your audio" }).waitFor({ timeout: 90_000 });
+  await waitFor(page, page.getByRole("heading", { name: "Your audio" }), 90_000, "speech after the engine restart");
   ok(true, "speech works after the engine restart");
+  const crashLogged = await page.evaluate(async () => (await (await fetch("/api/errors?source=desktop")).json()).some((e) => e.code === "ENGINE_CRASHED"));
+  ok(crashLogged, "the crash is recorded in the Errors log (source: desktop app)");
 }
 const origin = new URL(page.url()).origin;
 await page.goto(`${origin}/about`);

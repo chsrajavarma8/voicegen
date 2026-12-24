@@ -34,3 +34,12 @@ Please **do not** open a public issue. Use the repository host's private vulnera
 
 Reports of impersonation or fraud using this software are also welcome through the same channel. See
 docs/VOICE_CONSENT.md.
+
+## Dependency audit (V1.0.0, 2026-12-24)
+
+- `pip-audit -r requirements.txt`: one finding, CVE-2026-137940 in Pillow 13.0.0 (no fixed release yet). Pillow is
+  installed only as a matplotlib dependency in development setups, is excluded from the packaged engine
+  (`desktop/backend/voicegen-engine.spec`) and VoiceGen never uses `ImageMath`. Not exploitable in VoiceGen.
+- `npm audit --omit=dev` (interface code shipped in the app): 0 vulnerabilities.
+- `npm audit` in `desktop/`: moderate minimatch advisories inside electron-builder, a build tool that is not shipped
+  in the packages.
