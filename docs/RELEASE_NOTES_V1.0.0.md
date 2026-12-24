@@ -61,8 +61,8 @@ No other software is needed: Python, Node.js, a browser or a terminal are not re
 - On Ubuntu 24.04 the AppImage may need `--no-sandbox` because of the user-namespace restriction; the DEB package
   installs the AppArmor profile and is recommended.
 - The first start after installing can take up to a minute while the system scans the new files. In one of four
-  Windows test runs the first generation right after an engine restart on a freshly installed copy timed out; the three
-  repeats passed and it could not be reproduced.
+  Windows runs of the crash-recovery test, the first generation after the engine restart on a freshly installed copy
+  timed out; the other three runs passed and it could not be reproduced.
 - The first Thai, Chinese or Japanese sentence takes a few seconds longer while its dictionary loads; the first
   Chinese voice also downloads the 113 MB g2pW model.
 - Voices from recordings and Piper fine-tuning exist only in developer installations and were not tested for this
