@@ -1,0 +1,109 @@
+# Lint, type checks, tests and dependency audits on Ubuntu and Windows for every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Cache voice models
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('voicegen/models/registry.py') }}
+      - name: Install (python setup.py)
+        run: python setup.py --skip-frontend
+      - name: Test tools
+        run: |
+          PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python.exe
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          "$PY" -m pip install -q pytest==9.2.0 httpx==0.29.0 ruff==0.15.12 pip-audit
+      - name: Lint and formatting (ruff)
+        run: |
+          "$PY" -m ruff check .
+          "$PY" -m ruff format --check .
+      - name: Unit and API tests (pytest)
+        run: "$PY" -m pytest -q
+      - name: Build the interface
+        run: cd frontend && npm ci --no-audit --no-fund && npm run build
+      - name: Interface end-to-end tests (Playwright, Chromium)
+        if: runner.os == 'Linux'
+        env:
+          VOICEGEN_E2E_BROWSER: chromium
+        run: |
+          cd frontend
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Upload Playwright traces
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: frontend/test-results
+          retention-days: 7
+
+  frontend:
+    name: Interface lint, format and types
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm run format:check
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: node --check main.js && node --check preload.js && node --check test/smoke.mjs
+        working-directory: desktop
+
+  audit:
+    name: Dependency security audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Python packages (pip-audit)
+        run: |
+          python -m pip install -q pip-audit
+          pip-audit -r requirements.txt --progress-spinner off
+      - name: Interface packages shipped in the app (npm audit)
+        run: cd frontend && npm audit --omit=dev --audit-level=moderate
+      - name: Desktop shell packages (npm audit)
+        run: cd desktop && npm audit --audit-level=high

@@ -1,0 +1,12 @@
+# Tests and the optional ASR intelligibility check.
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+ctranslate2==4.9.4
+tokenizers==0.23.3
+huggingface_hub
+# faster-whisper pins an old PyAV that has no wheel for new Pythons; setup.py installs it with --no-deps.
+pyinstaller==6.22.3
+pefile==2024.8.26          # scripts/check_dlls.py (release build step 5)
+ruff==0.15.12              # lint and formatting
+pip-audit                  # dependency vulnerability audit

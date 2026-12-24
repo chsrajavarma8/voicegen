@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Model weights and checkpoints: never commit (downloaded by setup.py)
+/models/
+*.onnx
+*.ckpt
+*.bin
+*.safetensors
+*.pt
+*.part
+
+# User data: recordings, outputs, history, logs
+input/**
+!input/male/
+!input/female/
+!input/male/.gitkeep
+!input/female/.gitkeep
+!input/README.md
+outputs/
+data/
+!data/.gitkeep
+
+# Secrets
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/test-results/
+frontend/playwright-report/
+# frontend/dist is committed so the app runs without Node.js
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Frontend: flag SVGs are copied from node_modules/flag-icons at build time
+frontend/public/flags/
+
+# Desktop build outputs (Electron shell, frozen engine, staged models, installer)
+desktop/node_modules/
+desktop/dist-engine/
+desktop/build-engine/
+desktop/staging/
+desktop/release/
+
+# Local settings, credentials and signing material (never commit)
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+.claude/
+*.local.json
+.ruff_cache/
+.pip-audit-cache/
+
+# Logs and scratch
+*.log

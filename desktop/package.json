@@ -1,0 +1,142 @@
+{
+  "name": "voicegen",
+  "productName": "VoiceGen",
+  "version": "1.0.0",
+  "description": "VoiceGen – offline text to speech for Windows and Ubuntu",
+  "main": "main.js",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": {
+    "name": "Chekuri Satyanarayana Raja Varma",
+    "email": "chsrajavarma@gmail.com",
+    "url": "https://rajavarma.site"
+  },
+  "homepage": "https://github.com/chsrajavarma8/voicegen",
+  "repository": "https://github.com/chsrajavarma8/voicegen",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:linux": "electron-builder --linux deb AppImage --x64 --publish never",
+    "dir": "electron-builder --dir --x64 --publish never",
+    "smoke": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "site.rajavarma.voicegen",
+    "productName": "VoiceGen",
+    "copyright": "Copyright © 2026 Chekuri Satyanarayana Raja Varma",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "error.html",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-engine/voicegen-engine",
+        "to": "engine"
+      },
+      {
+        "from": "staging/models",
+        "to": "models"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD_PARTY_LICENSES",
+        "to": "THIRD_PARTY_LICENSES.txt"
+      }
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "VoiceGen",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "VoiceGen",
+      "uninstallDisplayName": "VoiceGen ${version}",
+      "license": "../LICENSE",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "VoiceGen-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "executableName": "voicegen",
+      "category": "AudioVideo",
+      "synopsis": "Offline text to speech with custom voices",
+      "description": "VoiceGen turns text into natural speech entirely on your computer. It speaks Telugu, English and 56 more languages with Piper neural voices, lets you design and save your own voices, and keeps a searchable history. No account, no cloud processing.",
+      "maintainer": "Chekuri Satyanarayana Raja Varma <chsrajavarma@gmail.com>",
+      "vendor": "Chekuri Satyanarayana Raja Varma",
+      "desktop": {
+        "entry": {
+          "Name": "VoiceGen",
+          "GenericName": "Text to Speech",
+          "Comment": "Offline text to speech with custom voices",
+          "Keywords": "tts;text to speech;speech;voice;telugu;piper;",
+          "StartupWMClass": "VoiceGen",
+          "Categories": "AudioVideo;Audio;Utility;"
+        }
+      }
+    },
+    "deb": {
+      "artifactName": "voicegen_${version}_amd64.deb",
+      "packageName": "voicegen",
+      "priority": "optional",
+      "recommends": [
+        "fonts-noto-core"
+      ]
+    },
+    "appImage": {
+      "artifactName": "VoiceGen-${version}-x86_64.AppImage",
+      "license": "../LICENSE"
+    }
+  }
+}

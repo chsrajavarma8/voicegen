@@ -1,0 +1,22 @@
+# Python lint and format settings (ruff check / ruff format).
+line-length = 120
+target-version = "py310"
+extend-exclude = ["desktop/node_modules", "desktop/build-engine", "desktop/dist-engine", "desktop/staging", "frontend/node_modules", "models", "data", "outputs"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = [
+  "S101",   # assert is used in tests
+  "S603", "S607",  # subprocess with fixed argument lists (setup, hardware detection)
+  "S311",   # random is used for audio seeds, not security
+  "B008",   # FastAPI dependency defaults
+  "E501",   # long lines are wrapped by the formatter where possible
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"scripts/*" = ["S"]
+"desktop/backend/*.spec" = ["F821"]
+
+[format]
+quote-style = "double"

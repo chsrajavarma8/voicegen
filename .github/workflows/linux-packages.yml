@@ -1,0 +1,132 @@
+# Build the Ubuntu packages (DEB + AppImage) and verify them on clean Ubuntu 22.04 and 24.04 machines:
+# install, desktop entry, start-up, speech generation, diagnostics, engine crash recovery, persistence after a
+# restart, clean shutdown and uninstall. The packages are uploaded as a workflow artifact.
+name: Ubuntu packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on Ubuntu 22.04
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Cache voice models
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('voicegen/models/registry.py') }}
+      - name: Install (python setup.py)
+        run: python setup.py --skip-frontend
+      - name: Build tools
+        run: .venv/bin/python -m pip install -q pyinstaller==6.22.3
+      - name: Build DEB and AppImage
+        run: bash scripts/build_release.sh
+      - name: Package contents
+        run: |
+          dpkg-deb --info desktop/release/voicegen_1.0.0_amd64.deb
+          dpkg-deb --contents desktop/release/voicegen_1.0.0_amd64.deb | grep -E 'applications|icons|voicegen-engine$|LICENSE|THIRD_PARTY' | head -20
+          echo "Native libraries bundled with the engine (licence audit):"
+          find desktop/dist-engine/voicegen-engine -name '*.so*' -printf '%f\n' | sed -E 's/\.cpython.*//' | sort -u
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voicegen-ubuntu-packages
+          path: |
+            desktop/release/voicegen_1.0.0_amd64.deb
+            desktop/release/VoiceGen-1.0.0-x86_64.AppImage
+            desktop/release/SHA256SUMS-linux.txt
+          retention-days: 30
+          if-no-files-found: error
+
+  verify:
+    name: Verify on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: voicegen-ubuntu-packages
+          path: pkg
+      - name: Checksums
+        run: cd pkg && sha256sum -c SHA256SUMS-linux.txt
+      - name: Desktop defaults (AppArmor user-namespace restriction as on Ubuntu 24.04 desktops)
+        run: |
+          cat /etc/os-release | head -2
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          fi
+      - name: Install the DEB with apt
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb desktop-file-utils
+          sudo apt-get install -y ./pkg/voicegen_1.0.0_amd64.deb
+          dpkg -s voicegen | grep -E '^(Package|Version|Maintainer|Depends|Recommends):'
+      - name: Check the installation
+        run: |
+          test -x /opt/VoiceGen/voicegen
+          test -x /opt/VoiceGen/resources/engine/voicegen-engine
+          test -f /opt/VoiceGen/resources/LICENSE.txt
+          test -f /opt/VoiceGen/resources/THIRD_PARTY_LICENSES.txt
+          ls /opt/VoiceGen/resources/models/piper
+          readlink -f /usr/bin/voicegen
+          desktop-file-validate /usr/share/applications/voicegen.desktop
+          cat /usr/share/applications/voicegen.desktop
+          ls /usr/share/icons/hicolor/*/apps/voicegen.png
+          stat -c '%a %n' /opt/VoiceGen/chrome-sandbox
+          ls /etc/apparmor.d/voicegen 2>/dev/null && echo "AppArmor profile installed" || echo "No AppArmor profile (not needed on this release)"
+      - name: Desktop shell test tools
+        run: cd desktop && npm ci --no-audit --no-fund
+      - name: Smoke test of the installed app (start, speech, checks, crash recovery, shutdown)
+        env:
+          VG_SMOKE_DIR: ${{ runner.temp }}/smoke
+        run: cd desktop && xvfb-run -a node test/smoke.mjs /opt/VoiceGen/voicegen --keep-data
+      - name: Restart keeps custom voices and history
+        env:
+          VG_SMOKE_DIR: ${{ runner.temp }}/smoke
+        run: cd desktop && xvfb-run -a node test/smoke.mjs /opt/VoiceGen/voicegen --expect-persisted --no-crash --keep-data
+      - name: Default folders (~/.config/VoiceGen, ~/Documents/VoiceGen)
+        run: |
+          cd desktop && xvfb-run -a node test/smoke.mjs /opt/VoiceGen/voicegen --default-paths --no-crash --keep-data
+          test -f ~/.config/VoiceGen/studio.sqlite3
+          ls ~/Documents/VoiceGen | head
+          test -d ~/.cache/VoiceGen/shell
+      - name: AppImage
+        run: |
+          if grep -q 24.04 /etc/os-release; then sudo apt-get install -y -qq libfuse2t64; else sudo apt-get install -y -qq libfuse2; fi
+          chmod +x pkg/VoiceGen-1.0.0-x86_64.AppImage
+          cd desktop
+          if VG_SMOKE_DIR=$RUNNER_TEMP/appimage xvfb-run -a node test/smoke.mjs "$GITHUB_WORKSPACE/pkg/VoiceGen-1.0.0-x86_64.AppImage" --no-crash; then
+            echo "APPIMAGE=works without extra options" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::AppImage did not start with the sandbox; retrying with --no-sandbox"
+            VG_SMOKE_DIR=$RUNNER_TEMP/appimage2 xvfb-run -a node test/smoke.mjs "$GITHUB_WORKSPACE/pkg/VoiceGen-1.0.0-x86_64.AppImage" --no-crash --extra-args=--no-sandbox
+            echo "APPIMAGE=needs --no-sandbox on this system" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Uninstall removes the program and keeps user data
+        run: |
+          sudo apt-get remove -y voicegen
+          test ! -e /opt/VoiceGen
+          test ! -e /usr/share/applications/voicegen.desktop
+          test ! -e /usr/bin/voicegen
+          test -f ~/.config/VoiceGen/studio.sqlite3
+          echo "Uninstall OK: program removed, user data kept"

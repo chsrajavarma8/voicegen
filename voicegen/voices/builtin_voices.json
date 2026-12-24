@@ -1,0 +1,423 @@
+{
+ "_comment": "Built-in voices. Every entry is a distinct real speaker from an open-source pretrained Piper model (no pitch-shifted copies). Telugu voices were chosen by greedy max-min speaker-embedding distance (docs/VOICES.md); English LibriTTS-R speakers by measured pitch, Whisper word error rate and embedding distance (scripts/select_english_voices.py).",
+ "voices": [
+  {
+   "id": "male-01",
+   "name": "Male Voice 01",
+   "gender": "male",
+   "engine": "piper",
+   "model": "te_IN-venkatesh-medium",
+   "speaker": null,
+   "speaker_id": null,
+   "seed": 1001,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN venkatesh (medium), trained on AI4Bharat IndicVoices-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (IndicVoices-R)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "AI4Bharat IndicVoices-R; voice trained by PravalX"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "male-02",
+   "name": "Male Voice 02",
+   "gender": "male",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tem_07220",
+   "speaker_id": null,
+   "seed": 1002,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tem_07220, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "male-03",
+   "name": "Male Voice 03",
+   "gender": "male",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tem_04771",
+   "speaker_id": null,
+   "seed": 1003,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tem_04771, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "male-04",
+   "name": "Male Voice 04",
+   "gender": "male",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tem_02812",
+   "speaker_id": null,
+   "seed": 1004,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tem_02812, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "male-05",
+   "name": "Male Voice 05",
+   "gender": "male",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tem_00974",
+   "speaker_id": null,
+   "seed": 1005,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tem_00974, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "female-01",
+   "name": "Female Voice 01",
+   "gender": "female",
+   "engine": "piper",
+   "model": "te_IN-padmavathi-medium",
+   "speaker": null,
+   "speaker_id": null,
+   "seed": 2001,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN padmavathi (medium), trained on AI4Bharat IndicVoices-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (IndicVoices-R)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "AI4Bharat IndicVoices-R; voice trained by PravalX"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "female-02",
+   "name": "Female Voice 02",
+   "gender": "female",
+   "engine": "piper",
+   "model": "te_IN-maya-medium",
+   "speaker": null,
+   "speaker_id": null,
+   "seed": 2002,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN maya (medium), trained on IIT Madras Indic TTS",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "IIT Madras Indic TTS End User License Agreement (custom)",
+    "class": "custom-verify",
+    "commercial": null,
+    "attribution": "IIT Madras Indic TTS database. Commercial terms not verified: read https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf before commercial use."
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "female-03",
+   "name": "Female Voice 03",
+   "gender": "female",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tef_04261",
+   "speaker_id": null,
+   "seed": 2003,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tef_04261, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "female-04",
+   "name": "Female Voice 04",
+   "gender": "female",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tef_06566",
+   "speaker_id": null,
+   "seed": 2004,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tef_06566, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "female-05",
+   "name": "Female Voice 05",
+   "gender": "female",
+   "engine": "piper",
+   "model": "te_IN-google-medium",
+   "speaker": "tef_02828",
+   "speaker_id": null,
+   "seed": 2005,
+   "languages": [
+    "te",
+    "en"
+   ],
+   "source": "Piper te_IN google (medium) speaker tef_02828, trained on OpenSLR 66",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-SA-4.0 (OpenSLR 66, Google)",
+    "class": "share-alike",
+    "commercial": true,
+    "attribution": "Google crowdsourced Telugu speech, OpenSLR 66 (CC BY-SA 4.0)"
+   },
+   "region": "IN",
+   "description": "Telugu speaker; also reads English with a Telugu accent."
+  },
+  {
+   "id": "en-male-01",
+   "name": "English Male 01",
+   "gender": "male",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "8152",
+   "speaker_id": null,
+   "seed": 6010,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 8152, median pitch 90 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 8152, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-male-02",
+   "name": "English Male 02",
+   "gender": "male",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "7825",
+   "speaker_id": null,
+   "seed": 6011,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 7825, median pitch 91 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 7825, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-male-03",
+   "name": "English Male 03",
+   "gender": "male",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "3923",
+   "speaker_id": null,
+   "seed": 6012,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 3923, median pitch 88 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 3923, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-female-01",
+   "name": "English Female 01",
+   "gender": "female",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "3781",
+   "speaker_id": null,
+   "seed": 6013,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 3781, median pitch 250 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 3781, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-female-02",
+   "name": "English Female 02",
+   "gender": "female",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "100",
+   "speaker_id": null,
+   "seed": 6014,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 100, median pitch 260 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 100, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-female-03",
+   "name": "English Female 03",
+   "gender": "female",
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker": "7962",
+   "speaker_id": null,
+   "seed": 6015,
+   "languages": [
+    "en"
+   ],
+   "region": "US",
+   "description": "Native US English speaker (LibriTTS-R reader 7962, median pitch 247 Hz).",
+   "source": "Piper en_US libritts_r (medium) speaker 7962, trained on LibriTTS-R",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (LibriTTS-R, OpenSLR 141; recordings from LibriVox public-domain audiobooks)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "LibriTTS-R by Koizumi et al. (CC BY 4.0), built on LibriVox recordings; Piper voice en_US-libritts_r-medium"
+   }
+  },
+  {
+   "id": "en-female-04",
+   "name": "English Female 04 (UK)",
+   "gender": "female",
+   "engine": "piper",
+   "model": "en_GB-cori-medium",
+   "speaker": null,
+   "speaker_id": null,
+   "seed": 6020,
+   "languages": [
+    "en"
+   ],
+   "region": "GB",
+   "description": "Native British English voice of LibriVox reader Cori Samuel.",
+   "source": "Piper en_GB cori (medium), trained on the Hi-Fi TTS dataset (reader 92)",
+   "license": {
+    "code": "GPL-3.0-or-later (piper-tts)",
+    "weights": "MIT (rhasspy/piper-voices)",
+    "data": "CC-BY-4.0 (Hi-Fi Multi-Speaker English TTS, NVIDIA; LibriVox recordings by Cori Samuel)",
+    "class": "permissive",
+    "commercial": true,
+    "attribution": "Hi-Fi TTS dataset (Bakhturina et al., NVIDIA, CC BY 4.0); voice of Cori Samuel (LibriVox)"
+   }
+  }
+ ]
+}

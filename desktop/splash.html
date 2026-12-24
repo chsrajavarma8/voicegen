@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'" />
+<title>VoiceGen</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f3f5f9; color: #182033; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; -webkit-app-region: drag; user-select: none; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 1px solid #dde2ec; box-sizing: border-box; }
+  img { width: 64px; height: 64px; }
+  h1 { margin: 0; font: 600 22px "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  p { margin: 0; font-size: 13px; color: #5b6478; }
+  .bar { width: 160px; height: 3px; border-radius: 3px; background: #dde2ec; overflow: hidden; }
+  .bar span { display: block; width: 40%; height: 100%; background: #2f4bd8; border-radius: 3px; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  /* shown only if starting takes a while (first start after installing: the system checks the new files) */
+  .later { max-width: 300px; text-align: center; font-size: 12px; line-height: 1.45; opacity: 0; animation: show .4s ease 8s forwards; }
+  @keyframes show { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bar span { animation: none; width: 100%; } .later { animation-duration: .01s; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="build/icon.png" alt="" />
+  <h1>VoiceGen</h1>
+  <div class="bar" role="progressbar" aria-label="Starting"><span></span></div>
+  <p>Starting the speech engine…</p>
+  <p class="later" role="status">The first start after installing can take up to a minute while the system checks the new files. Later starts take a few seconds.</p>
+</main>
+</body>
+</html>

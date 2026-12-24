@@ -1,0 +1,164 @@
+THIRD-PARTY COMPONENTS AND LICENSES – VoiceGen V1.0.0
+=====================================================
+
+VoiceGen's own code is licensed GPL-3.0-or-later (see LICENSE). The program as a whole is GPL-3.0-or-later
+because it includes piper-tts and espeak-ng, which are GPL-3.0-or-later. The components below keep their
+own licences. "Installer" marks parts shipped inside the release packages (VoiceGen-Setup-1.0.0.exe for Windows,
+voicegen_1.0.0_amd64.deb and VoiceGen-1.0.0-x86_64.AppImage for Ubuntu; the same components on both systems unless
+noted); "download" marks parts fetched later on request; "source" marks parts used only in a developer installation.
+
+Corresponding source for the GPL parts: https://github.com/chsrajavarma8/voicegen (VoiceGen),
+https://github.com/OHF-Voice/piper1-gpl (piper-tts), https://github.com/espeak-ng/espeak-ng (espeak-ng).
+
+
+1. VOICE MODELS
+---------------
+Piper voices: https://huggingface.co/rhasspy/piper-voices, pinned revision
+97f2183611472245675bc257b5849a85ad0e853e. Repository licence: MIT. Each voice also carries the licence
+of the recordings it was trained on (from the voice's MODEL_CARD). That data licence governs how audio
+made with the voice may be used.
+
+Shipped in the installer (the data licences allow redistribution with attribution):
+  te_IN-venkatesh-medium    AI4Bharat IndicVoices-R, CC BY 4.0. Trained by PravalX.
+  te_IN-padmavathi-medium   AI4Bharat IndicVoices-R, CC BY 4.0. Trained by PravalX.
+  te_IN-google-medium       OpenSLR SLR66 (Google crowdsourced Telugu), CC BY-SA 4.0.
+  en_US-libritts_r-medium   LibriTTS-R (OpenSLR SLR141), CC BY 4.0.
+  en_GB-cori-medium         Hi-Fi TTS (NVIDIA, OpenSLR SLR109) from a LibriVox recording read by
+                            Cori Samuel, CC BY 4.0.
+
+Available as a download in the Flags section; NOT shipped in the installer:
+  te_IN-maya-medium         IIT Madras Indic TTS database, IIT Madras End User License Agreement.
+                            Commercial use and redistribution were not verified, so it is not bundled.
+                            https://www.iitm.ac.in/donlab/indictts/downloads/license.pdf
+  hi_IN-pratham-medium,
+  hi_IN-priyamvada-medium   CC BY-NC-SA 4.0 per their model cards: NON-COMMERCIAL use only.
+  hi_IN-rohan-medium        IIT Madras End User License Agreement (see above); commercial terms not verified.
+  All other catalogue voices: the licence is shown for each voice in Flags. Of the 189 catalogue voices,
+  106 have clearly permissive data licences, 19 share-alike, 2 copyleft, 20 non-commercial, and 42 must
+  be checked by the user ("verify" in the app). VoiceGen does not claim any voice is free for
+  commercial use unless its card says so.
+
+Optional engines for developer installations (never in the installer):
+  OmniVoice  https://huggingface.co/k2-fsa/OmniVoice  code Apache-2.0, weights CC BY-NC 4.0 (NON-COMMERCIAL).
+  Indic Parler-TTS  https://huggingface.co/ai4bharat/indic-parler-tts  Apache-2.0 (gated download).
+  Piper fine-tuning checkpoint  https://huggingface.co/datasets/rhasspy/piper-checkpoints  MIT;
+    the te_IN maya checkpoint is trained on IIT Madras data (EULA above).
+  WeSpeaker ResNet34-LM  https://github.com/wenet-e2e/wespeaker  Apache-2.0 (VoxCeleb, CC BY 4.0);
+    used only by the developer voice-similarity tool. The similarity table it produced ships as data.
+  Whisper base.en (faster-whisper)  https://huggingface.co/Systran/faster-whisper-base.en  MIT; tests only.
+
+
+2. SPEECH ENGINE (voicegen-engine / voicegen-engine.exe, installer)
+------------------------------------------------
+Python 3.12 runtime                       PSF-2.0
+piper-tts 1.9.2 (includes espeak-ng)      GPL-3.0-or-later
+onnxruntime 1.32.0                        MIT
+onnx 1.24.0, protobuf, ml_dtypes          Apache-2.0 / BSD-3-Clause / Apache-2.0
+numpy 2.5.5                               BSD-3-Clause (bundled OpenBLAS: BSD-3-Clause)
+scipy 1.18.1                              BSD-3-Clause
+librosa 1.0.1                             ISC
+numba 0.68.1, llvmlite 0.50.0             BSD-2-Clause; LLVM: Apache-2.0 WITH LLVM-exception
+scikit-learn 1.10.0, joblib, threadpoolctl BSD-3-Clause
+soundfile 0.14.0                          BSD-3-Clause; bundles libsndfile (LGPL-2.1), LAME (LGPL-2.0),
+                                          mpg123 (LGPL-2.1), libogg/libvorbis/libFLAC/opus (BSD-3-Clause)
+soxr 1.2.0 (python-soxr, libsoxr)         LGPL-2.1-or-later
+num2words 0.5.14                          LGPL-2.1
+pyloudnorm 0.2.0                          MIT
+fastapi, pydantic, pydantic-core,
+pydantic-settings, annotated-types        MIT
+starlette, uvicorn, click, idna           BSD-3-Clause
+anyio, h11, httptools, watchfiles, pyyaml MIT
+websockets, python-dotenv                 BSD-3-Clause
+python-multipart                          Apache-2.0
+psutil                                    BSD-3-Clause
+msgpack                                   Apache-2.0
+certifi                                   MPL-2.0
+tqdm                                      MPL-2.0 AND MIT
+typing-extensions                         PSF-2.0
+pooch, lazy-loader, decorator, platformdirs, charset-normalizer, requests, urllib3, tzdata
+                                          BSD-3-Clause / BSD-3-Clause / BSD-2-Clause / MIT / MIT /
+                                          Apache-2.0 / MIT / Apache-2.0
+Microsoft Visual C++ runtime (vcomp140)   Microsoft redistributable runtime licence (Windows only)
+GCC runtime libraries (libgomp, libgfortran, libquadmath, libstdc++, libgcc_s) bundled inside the Linux wheels of
+  numpy, scipy, scikit-learn and onnxruntime (Ubuntu only)
+                                          GPL-3.0 WITH GCC-exception-3.1 (libquadmath: LGPL-2.1); redistribution
+                                          permitted by the runtime library exception
+OpenBLAS (numpy/scipy wheels)             BSD-3-Clause
+Python on Ubuntu (python.org build from actions/setup-python, incl. OpenSSL 3, libffi, SQLite, zlib, bzip2, xz)
+                                          PSF-2.0 / Apache-2.0 / MIT / Public domain / zlib / bzip2 / 0BSD
+
+Text processors for the Japanese, Thai and Chinese catalogue voices:
+pyopenjtalk-plus 0.4.1                    MIT; includes Open JTalk and hts_engine API (BSD-3-Clause) and
+                                          the NAIST Japanese dictionary (BSD-3-Clause, Nara Institute of
+                                          Science and Technology). The bundled Mei HTS voice is not included.
+SudachiPy 0.7.0, SudachiDict-core         Apache-2.0 (Works Applications)
+TLTK 1.10 (Thai Language Toolkit)         BSD-3-Clause
+pandas 2.3.3, pytz                        BSD-3-Clause / MIT
+nltk 3.10                                 Apache-2.0
+gensim 4.4.0                              LGPL-2.1-only
+sklearn-crfsuite, python-crfsuite         MIT
+smart-open                                MIT
+transformers 5.27.1 (tokenizer only), tokenizers, huggingface-hub, safetensors, kernels
+                                          Apache-2.0
+regex                                     Apache-2.0 AND CNRI-Python
+unicode-rbnf 2.5.2                        MIT
+sentence-stream 1.4.0                     Apache-2.0
+g2pW lookup tables (shipped) and model (downloaded with the first Chinese voice)
+                                          Apache-2.0  https://github.com/GitYCC/g2pW
+bert-base-chinese tokenizer vocabulary    Apache-2.0  https://huggingface.co/google-bert/bert-base-chinese
+Nakdimon Hebrew diacritizer (in piper-tts) MIT  https://github.com/elazarg/nakdimon
+Lithuanian stress dictionary (in piper-tts) CC BY 4.0: LIEPA corpus annotation (Vilnius University) and
+                                          g2p-lt-lexicon (Arunas Smaliukas); other tables GPL-3.0
+
+The LGPL libraries are separate files inside the engine folder and may be replaced with compatible
+versions. Their source code is available from their projects.
+
+
+3. DESKTOP SHELL (installer)
+----------------------------
+Electron 45.8.2                           MIT; includes Chromium (BSD-3-Clause and others, listed in
+                                          LICENSES.chromium.html in the installation folder) and Node.js (MIT)
+NSIS installer (electron-builder)         zlib/libpng licence (Windows)
+AppImage runtime (type2-runtime)          MIT (Ubuntu AppImage). squashfuse is BSD-2-Clause.
+DEB packaging (electron-builder, fpm)     Build tools only, nothing shipped; the DEB's post-install script and
+                                          AppArmor profile come from electron-builder (MIT).
+
+
+4. INTERFACE (installer)
+------------------------
+React, React DOM, React Router            MIT
+Lucide icons (lucide-react)               ISC
+flag-icons (country flag SVGs)            MIT – https://github.com/lipis/flag-icons
+Tailwind CSS, Vite, TypeScript            MIT / MIT / Apache-2.0 (build tools; Tailwind output CSS is MIT)
+Fonts                                     None bundled. VoiceGen uses the system fonts: Segoe UI and Nirmala UI on
+                                          Windows; Ubuntu, Noto Sans and Noto Sans Telugu on Ubuntu (the DEB only
+                                          *recommends* the distribution's fonts-noto-core package; it is not shipped).
+App icon and artwork                      Original to VoiceGen, GPL-3.0-or-later.
+
+
+5. DEVELOPMENT AND OPTIONAL PACKAGES (source only)
+-------------------------------------------------
+sherpa-onnx                               Apache-2.0
+faster-whisper, ctranslate2               MIT
+PyAV (bundles FFmpeg)                     BSD-3-Clause; FFmpeg LGPL-2.1+
+noisereduce                               MIT
+PyTorch, lightning                        BSD-3-Clause, Apache-2.0
+transformers, parler-tts                  Apache-2.0
+matplotlib                                PSF-based (matplotlib licence)
+PyInstaller                               GPL-2.0-or-later with bootloader exception
+Playwright                                Apache-2.0
+pytest                                    MIT
+ruff, pip-audit                           MIT / Apache-2.0
+Oxlint, Prettier                          MIT / MIT
+GitHub Actions used in CI (checkout, setup-python, setup-node, cache, upload/download-artifact)
+                                          MIT
+
+
+6. ATTRIBUTION FOR AUDIO YOU PUBLISH
+------------------------------------
+CC BY and CC BY-SA voices require credit. A suitable credit for the shipped voices is:
+  "Synthetic speech generated with VoiceGen (https://github.com/chsrajavarma8/voicegen) using Piper
+   voices trained on AI4Bharat IndicVoices-R (CC BY 4.0), Google OpenSLR 66 (CC BY-SA 4.0),
+   LibriTTS-R (CC BY 4.0) and Hi-Fi TTS (CC BY 4.0)."
+Name only the datasets of the voices you actually used; each voice's source is shown in Flags and in
+the voice list. Voices marked non-commercial must not be used for commercial work.
