@@ -84,7 +84,7 @@ test("Home: English voice, adjustments, long text with cancel, validation errors
   await expect(page.getByText(/forty[- ]two dollars/i)).toBeVisible();
 
   // long text: progress appears and cancel works
-  await page.getByLabel("Text", { exact: true }).fill(Array(60).fill("This is a fairly long sentence that keeps the engine busy for a while.").join(" "));
+  await page.getByLabel("Text", { exact: true }).fill(Array(200).fill("This is a fairly long sentence that keeps the engine busy for a while.").join(" "));
   await page.getByRole("button", { name: "Generate speech" }).click();
   await expect(page.getByRole("progressbar")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Cancel" }).click();

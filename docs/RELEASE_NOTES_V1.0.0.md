@@ -7,14 +7,14 @@ computer: no account, no cloud service, no telemetry.
 
 | System | File | Install |
 |---|---|---|
-| Windows 10/11, 64-bit | `VoiceGen-Setup-1.0.0.exe` (713,842,236 bytes) | Run it, choose “Only for me” (no admin rights). Unsigned: SmartScreen → **More info → Run anyway**. |
-| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` (747,081,496 bytes) | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
-| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` (858,143,231 bytes) | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
+| Windows 10/11, 64-bit | `VoiceGen-Setup-1.0.0.exe` (713,857,311 bytes) | Run it, choose “Only for me” (no admin rights). Unsigned: SmartScreen → **More info → Run anyway**. |
+| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` (about 713 MB) | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
+| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` (about 819 MB) | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
 
 SHA-256 of every file is in `SHA256SUMS.txt`. Windows installer:
-`6240CB4761B0C448D0B0ECBD46E0E37A7842BBE250359C1BF346855F2EFD2AF4`.
-DEB: `7e26fa35a222c8fbfdc3f7e2cd43d78b937aa56ac83a133e92afffb19a017d17`.
-AppImage: `706b12d576933cea587bfc8d9f9cf1466ccdf2b70ac82657cd3750be15aeba87`.
+`5FA77A186907A34D1AEC02C3EC913F4FD3D67108969EA588A4A09158D3ADCB19`.
+DEB: `02ec29986920df3f2ce95322108196f2fae17a0260bf640be49e05b0eea5798a`.
+AppImage: `d3f594bf47c75e1f93c293aafbd8c1601c6b3c27c1efadf9baa0a56a659ec350`.
 Verify with `Get-FileHash .\VoiceGen-Setup-1.0.0.exe -Algorithm SHA256` (Windows) or
 `sha256sum -c SHA256SUMS.txt --ignore-missing` (Ubuntu). Full instructions: [INSTALL.md](INSTALL.md).
 
@@ -41,14 +41,14 @@ No other software is needed: Python, Node.js, a browser or a terminal are not re
 ## What was verified for this release
 
 - **Windows 11 (x64):** installer built and tested on this release's sources: silent install over a previous
-  version, desktop + Start menu shortcuts, version metadata, start-up (about 2 s), speech generation, custom voice
+  version, desktop + Start menu shortcuts, version metadata, start-up (about 2 s), speech generation, batch conversion of a zip of scripts, custom voice
   and history surviving a restart, all 8 diagnostic checks passing, engine crash → restart prompt → recovery and the
   crash recorded in Errors, start in a bare environment without Python/Node on PATH, clean silent uninstall with user
-  data kept. 115 backend tests and 10 interface tests pass.
+  data kept. 124 backend tests and 11 interface tests pass.
 - **Ubuntu 22.04 and 24.04 (x64):** the DEB and AppImage attached here were built on Ubuntu 22.04 and tested on
   clean Ubuntu 22.04 and 24.04 GitHub Actions machines (with Ubuntu 24.04's AppArmor user-namespace restriction
-  switched on), in workflow run 51533239437: checksums, `apt install`, desktop entry validation, start-up (about
-  1.5 s), speech generation, 7 of 8 diagnostic checks passing (the audio-device check warns because the test machines
+  switched on), in workflow run 51601410165: checksums, `apt install`, desktop entry validation, start-up (about
+  1.5 s), speech generation, batch conversion of a zip of scripts, 7 of 8 diagnostic checks passing (the audio-device check warns because the test machines
   have no sound card), engine crash recovery, custom voice and history surviving a restart, default folders,
   AppImage start with the sandbox, and `apt remove` keeping user data. Backend tests also pass on Ubuntu 24.04 in CI.
   These are virtual machines without a screen or speakers; no physical Ubuntu desktop was tested.
