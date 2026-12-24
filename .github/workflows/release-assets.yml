@@ -1,0 +1,54 @@
+# Attaches the Ubuntu packages from a verified "Linux packages" run to a GitHub release,
+# after checking them against the expected SHA-256 hashes. Run by hand.
+name: Attach Ubuntu packages to release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID of the verified Linux packages run"
+        required: true
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v1.0.0"
+      deb_sha256:
+        description: "Expected SHA-256 of the DEB"
+        required: true
+      appimage_sha256:
+        description: "Expected SHA-256 of the AppImage"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: voicegen-ubuntu-packages
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pkg
+      - name: Verify checksums
+        working-directory: pkg
+        env:
+          DEB: ${{ inputs.deb_sha256 }}
+          APPIMAGE: ${{ inputs.appimage_sha256 }}
+        run: |
+          ls -l
+          printf '%s  %s\n' "$DEB" voicegen_1.0.0_amd64.deb "$APPIMAGE" VoiceGen-1.0.0-x86_64.AppImage > expected.txt
+          sha256sum -c expected.txt
+          sha256sum -c SHA256SUMS-linux.txt
+      - name: Upload to release
+        working-directory: pkg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release upload "$TAG" voicegen_1.0.0_amd64.deb VoiceGen-1.0.0-x86_64.AppImage \
+            -R "$GITHUB_REPOSITORY"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
