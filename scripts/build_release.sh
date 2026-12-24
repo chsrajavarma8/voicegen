@@ -29,7 +29,9 @@ step "4/6 Checking the engine: complete interface, data files and every shared l
 ENGINE_DIR=desktop/dist-engine/voicegen-engine
 LIBDIRS=$(find "$ENGINE_DIR" -name '*.so*' -printf '%h\n' | sort -u | tr '\n' ':')
 missing=$(find "$ENGINE_DIR" -type f \( -name '*.so*' -o -name 'voicegen-engine' \) -print0 \
-  | LD_LIBRARY_PATH="$LIBDIRS" xargs -0 -n1 ldd 2>/dev/null | grep 'not found' | sort -u || true)
+  | LD_LIBRARY_PATH="$LIBDIRS" xargs -0 -n1 ldd 2>/dev/null | grep 'not found' \
+  | grep -v 'libtbb\.so' | sort -u || true)
+# libtbb.so.12 is optional: numba loads its TBB threading layer only when TBB is installed, as on Windows (tbb12.dll).
 if [ -n "$missing" ]; then echo "Missing libraries:"; echo "$missing"; exit 1; fi
 echo "All shared libraries resolve."
 desktop/dist-engine/voicegen-engine/voicegen-engine --help >/dev/null

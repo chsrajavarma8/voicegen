@@ -41,5 +41,7 @@ docs/VOICE_CONSENT.md.
   installed only as a matplotlib dependency in development setups, is excluded from the packaged engine
   (`desktop/backend/voicegen-engine.spec`) and VoiceGen never uses `ImageMath`. Not exploitable in VoiceGen.
 - `npm audit --omit=dev` (interface code shipped in the app): 0 vulnerabilities.
-- `npm audit` in `desktop/`: moderate minimatch advisories inside electron-builder, a build tool that is not shipped
-  in the packages.
+- `npm audit --omit=dev` in `desktop/` (desktop shell code shipped in the app): 0 vulnerabilities.
+- `npm audit` in `desktop/` including build tools: advisories in `tar` (high) and `minimatch` (moderate) inside
+  electron-builder 26.18.0, which has no compatible fixed release yet. They are build-time tools that only unpack
+  Electron's own checksum-verified downloads, and they are not shipped in the packages.
