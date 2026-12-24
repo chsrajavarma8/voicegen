@@ -79,6 +79,15 @@ installed; `422` for malformed JSON.
 
 `GET /api/files/{name}` streams a file. Add `?download=true` to send `Content-Disposition: attachment`.
 
+### Batch conversion (local mode only)
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/batch` (multipart `file`: a `.zip`) | Reads the zip → `201` `{batch_id, file_name, scripts[] {path, output, chars, problem}, ready, total_chars, ignored[], ignored_count, max_scripts}`. Error `BATCH_ZIP_INVALID` if the zip is damaged, has no `.txt`/`.md` scripts or exceeds the limits (200 scripts, 2 MB per script, 50 MB of text, 100 MB upload). |
+| `POST /api/batch/{batch_id}/start` | Body: `voice_id`, `language`, optional `speed`, `pitch`, `volume`, `pause_ms`, `quality`, `formats` (default `["mp3"]`) → `202` `{job_id, scripts}`. Poll `GET /api/jobs/{job_id}`: `result.items[]` has each script's `status` (`queued`, `running`, `done`, `failed`, `skipped`, `cancelled`), `problem`, `duration_s`, `files`, `history_id`; when finished `result.zip` = `{name, url}` and `result.summary`. Error `BATCH_EXPIRED` if the upload is older than 24 hours or was already converted. |
+| `GET /api/batch-files/{name}` | Downloads the result zip (`VoiceGen-batch-YYYYMMDD-HHMMSS.zip`, also kept in the output folder). |
+| `DELETE /api/batch/{batch_id}` | Discards an uploaded zip that will not be converted. |
+
 ### Example (Python)
 
 ```python

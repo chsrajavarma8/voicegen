@@ -70,6 +70,53 @@ await page.getByRole("option", { name: /Telugu/ }).click();
 await page.getByRole("button", { name: "Generate speech" }).click();
 await page.getByRole("heading", { name: "Your audio" }).waitFor({ timeout: 90_000 });
 ok(true, "speech generated");
+
+// batch conversion: a zip of two scripts in, one zip of audio out (zip built in the window, stored entries)
+const batch = await page.evaluate(async () => {
+  const enc = new TextEncoder();
+  const table = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (b) => {
+    let c = 0xffffffff;
+    for (const x of b) c = table[(c ^ x) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const files = { "smoke/one.txt": "నమస్కారం.", "smoke/two.txt": "ఇది రెండవది." };
+  const parts = [], central = [];
+  let off = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    const l = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x800, true); l.setUint32(14, crc, true);
+    l.setUint32(18, d.length, true); l.setUint32(22, d.length, true); l.setUint16(26, n.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true);
+    c.setUint32(42, off, true);
+    parts.push(l.buffer, n, d); central.push(c.buffer, n);
+    off += 30 + n.length + d.length;
+  }
+  const cdLen = central.reduce((a, b) => a + b.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, 2, true); e.setUint16(10, 2, true); e.setUint32(12, cdLen, true); e.setUint32(16, off, true);
+  const fd = new FormData();
+  fd.append("file", new Blob([...parts, ...central, e.buffer], { type: "application/zip" }), "smoke.zip");
+  const up = await (await fetch("/api/batch", { method: "POST", body: fd })).json();
+  if (!up.batch_id) return { error: JSON.stringify(up) };
+  const st = await (await fetch(`/api/batch/${up.batch_id}/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice_id: "female-01", language: "te", formats: ["mp3"] }) })).json();
+  for (let i = 0; i < 600; i++) {
+    const j = await (await fetch(`/api/jobs/${st.job_id}`)).json();
+    if (!["queued", "running"].includes(j.status)) {
+      const z = j.result?.zip ? await fetch(j.result.zip.url) : null;
+      return { status: j.status, summary: j.result?.summary, zipBytes: z ? (await z.arrayBuffer()).byteLength : 0, zipType: z?.headers.get("content-type") };
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return { error: "timeout" };
+});
+ok(batch.status === "done" && batch.summary?.done === 2 && batch.zipBytes > 1000 && batch.zipType === "application/zip", batch.status === "done" ? "batch: zip of 2 scripts converted, result zip downloaded" : `batch failed: ${JSON.stringify(batch)}`);
 const custom = await page.evaluate(async () => (await (await fetch("/api/custom-voices")).json()).map((v) => v.name));
 if (process.argv.includes("--expect-persisted")) {
   ok(custom.includes("Smoke Voice"), "custom voice survived the restart");

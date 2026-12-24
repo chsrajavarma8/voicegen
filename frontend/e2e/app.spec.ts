@@ -127,6 +127,96 @@ test("History: search, reuse, play, delete", async ({ page }) => {
   await expect(items).toHaveCount(before - 1);
 });
 
+// A minimal "stored" zip writer, so the test needs no extra packages.
+function makeZip(files: Record<string, string>): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (b: Buffer) => {
+    let c = 0xffffffff;
+    for (const x of b) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const n = Buffer.from(name, "utf8");
+    const d = Buffer.from(text, "utf8");
+    const crc = crc32(d);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6); // UTF-8 names
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(d.length, 18);
+    local.writeUInt32LE(d.length, 22);
+    local.writeUInt16LE(n.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x0800, 8);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(d.length, 20);
+    central.writeUInt32LE(d.length, 24);
+    central.writeUInt16LE(n.length, 28);
+    central.writeUInt32LE(offset, 42);
+    locals.push(local, n, d);
+    centrals.push(central, n);
+    offset += 30 + n.length + d.length;
+  }
+  const cd = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(Object.keys(files).length, 8);
+  end.writeUInt16LE(Object.keys(files).length, 10);
+  end.writeUInt32LE(cd.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cd, end]);
+}
+
+test("Home: zip of scripts converts every script and downloads one zip", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Zip of scripts" }).click();
+  await expect(page.getByText("Drop a .zip file of scripts here")).toBeVisible();
+  const zip = makeZip({
+    "story/part1.txt": "నమస్కారం. ఇది మొదటి భాగం.",
+    "story/part2.txt": "ఇది రెండవ భాగం.",
+    "story/empty.txt": "",
+    "story/cover.png": "not an image",
+  });
+  await page.getByLabel("Zip file of scripts").setInputFiles({ name: "story.zip", mimeType: "application/zip", buffer: zip });
+  const list = page.getByRole("list", { name: "Scripts in the zip file" });
+  await expect(list.locator("li")).toHaveCount(3);
+  await expect(page.getByText("2 of 3 scripts ready")).toBeVisible();
+  await expect(page.getByText(/not a text script was ignored: story\/cover.png/)).toBeVisible();
+  await expect(list.locator('[data-script="story/empty.txt"]')).toHaveAttribute("data-status", "skipped");
+
+  await page.getByRole("button", { name: "Convert 2 scripts" }).click();
+  await expect(page.getByRole("heading", { name: "Batch result" })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText("2 converted, 1 skipped.", { exact: false })).toBeVisible();
+  await expect(list.locator('[data-status="done"]')).toHaveCount(2);
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download all/ }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^VoiceGen-batch-\d{8}-\d{6}(-\d+)?\.zip$/);
+  const bytes = await (await import("node:fs/promises")).readFile((await file.path())!);
+  const names = bytes.toString("latin1");
+  expect(names).toContain("story/part1.mp3");
+  expect(names).toContain("story/part2.mp3");
+  expect(names).toContain("VoiceGen-batch-report.csv");
+
+  // the converted scripts are in History, and text mode still works
+  await expect(page.getByRole("list").filter({ hasText: "ఇది రెండవ భాగం." }).first()).toBeVisible();
+  await page.getByRole("button", { name: "New batch" }).click();
+  await page.getByRole("radio", { name: "Text" }).click();
+  await expect(page.getByLabel("Text", { exact: true })).toBeVisible();
+});
+
 test("Voice Studio: create, preview, save, rename, duplicate, use on Home, delete", async ({ page }) => {
   await page.goto("/studio");
   await page.getByRole("button", { name: "New voice" }).first().click();

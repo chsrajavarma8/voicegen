@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field, field_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import __version__, errorlog, errors
+from .. import batch as batchmod
 from .. import diagnostics as diag
 from ..config import FROZEN, get_settings
 from ..db import get_db
@@ -40,6 +41,8 @@ log = get_logger("api")
 
 _preview_lock = threading.Lock()
 _SAFE_FILE = re.compile(r"^[A-Za-z0-9_.-]+\.(wav|mp3|flac)$")
+_BATCH_ID = re.compile(r"^[0-9a-f]{32}$")
+_BATCH_FILE = re.compile(r"^VoiceGen-batch-[0-9]{8}-[0-9]{6}(-[0-9]+)?\.zip$")
 MEDIA = {"wav": "audio/wav", "mp3": "audio/mpeg", "flac": "audio/flac"}
 
 
@@ -112,6 +115,17 @@ class TTSIn(BaseModel):
     lexicon: list[LexiconEntry] | None = Field(None, max_length=500)
     number_mode: Literal["words", "digits"] | None = None
     spell_acronyms: bool | None = None
+
+
+class BatchIn(BaseModel):
+    voice_id: str
+    language: str = "te"
+    speed: float | None = None
+    volume: float | None = None
+    pitch: float | None = None
+    pause_ms: int | None = None
+    quality: str = "standard"
+    formats: list[str] = Field(default_factory=lambda: ["mp3"], min_length=1)
 
 
 class VoiceParams(BaseModel):
@@ -898,14 +912,8 @@ def create_app() -> FastAPI:
         return FileResponse(path, media_type=MEDIA[path.suffix[1:]])
 
     # ----- generation -----
-    @app.post("/api/tts", status_code=202)
-    def tts(body: TTSIn, request: Request):
-        _web_guard(request, "tts")
-        data = body.model_dump()
-        data["speaker_mix"] = data["speaker_mix"] or None
-        req = TTSRequest(**data)
-        lib = get_library()
-        voice = lib.get(req.voice_id)
+    def _usable_voice(voice_id: str) -> dict:
+        voice = get_library().get(voice_id)
         if not voice.get("installed", True):
             raise errors.model_missing(
                 voice["name"], "Open the Flags section and download this voice's model, or choose another voice."
@@ -916,6 +924,15 @@ def create_app() -> FastAPI:
                 "The base voice of this custom voice is not installed. "
                 "Download it in Flags or edit the voice in Voice Studio.",
             )
+        return voice
+
+    @app.post("/api/tts", status_code=202)
+    def tts(body: TTSIn, request: Request):
+        _web_guard(request, "tts")
+        data = body.model_dump()
+        data["speaker_mix"] = data["speaker_mix"] or None
+        req = TTSRequest(**data)
+        voice = _usable_voice(req.voice_id)
         resolved = req.resolve(voice)
         resolved.check(s.effective_max_chars)
         from ..text import validate_text
@@ -967,6 +984,194 @@ def create_app() -> FastAPI:
 
         job = get_jobs().submit("tts", work, on_finish=finish)
         return {"job_id": job.id, "history_id": hid, "warnings": val.warnings}
+
+    # ----- batch: a zip of text scripts -> one zip of audio files -----
+    def _batch_dir() -> Path:
+        d = s.scratch_dir / "batch"
+        d.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        for old in d.glob("*.zip"):
+            if now - old.stat().st_mtime > 24 * 3600:
+                old.unlink(missing_ok=True)
+        return d
+
+    def _inspect_batch(batch_id: str) -> batchmod.Inspection:
+        if not _BATCH_ID.match(batch_id):
+            raise errors.not_found("This batch")
+        path = _batch_dir() / f"{batch_id}.zip"
+        if not path.is_file():
+            raise errors.AppError(
+                "BATCH_EXPIRED",
+                "The uploaded zip file is no longer available",
+                "Uploaded zip files are kept for 24 hours, or until VoiceGen removes them after the conversion.",
+                category="input",
+                status=404,
+                solution="Choose the zip file again.",
+            )
+        return batchmod.inspect(path, s.effective_max_chars)
+
+    @app.post("/api/batch", status_code=201)
+    async def batch_upload(file: UploadFile = File(...)):
+        _local_only("Batch conversion")
+        if Path(file.filename or "").suffix.lower() != ".zip":
+            raise batchmod.bad_zip("Only .zip files can be used for batch conversion.", "Zip the folder of scripts.")
+        batch_id = uuid.uuid4().hex
+        dest = _batch_dir() / f"{batch_id}.zip"
+        size, limit = 0, s.max_upload_mb * 1024 * 1024
+        with open(dest, "wb") as f:
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > limit:
+                    f.close()
+                    dest.unlink(missing_ok=True)
+                    raise errors.AppError(
+                        "TOO_LARGE",
+                        "File too large",
+                        f"The limit is {s.max_upload_mb} MB.",
+                        category="input",
+                        status=413,
+                    )
+                f.write(chunk)
+        try:
+            ins = batchmod.inspect(dest, s.effective_max_chars)
+        except errors.AppError:
+            dest.unlink(missing_ok=True)
+            raise
+        return {
+            "batch_id": batch_id,
+            "file_name": Path(file.filename or "scripts.zip").name,
+            "scripts": [x.public() for x in ins.scripts],
+            "ready": len(ins.ready),
+            "total_chars": sum(x.chars for x in ins.ready),
+            "ignored": ins.ignored[:50],
+            "ignored_count": len(ins.ignored),
+            "max_scripts": batchmod.MAX_SCRIPTS,
+        }
+
+    @app.delete("/api/batch/{batch_id}")
+    def batch_discard(batch_id: str):
+        if _BATCH_ID.match(batch_id):
+            (_batch_dir() / f"{batch_id}.zip").unlink(missing_ok=True)
+        return {"ok": True}
+
+    @app.post("/api/batch/{batch_id}/start", status_code=202)
+    def batch_start(batch_id: str, body: BatchIn):
+        _local_only("Batch conversion")
+        if body.language not in LANGUAGES:
+            raise errors.unsupported_language(body.language, sorted(LANGUAGES))
+        voice = _usable_voice(body.voice_id)
+        ins = _inspect_batch(batch_id)
+        if not ins.ready:
+            raise batchmod.bad_zip(
+                "None of the scripts in this zip can be converted.", "Fix the problems listed for each file."
+            )
+        from ..text import validate_text
+
+        params = body.model_dump()
+        settings = {k: v for k, v in params.items() if k not in ("voice_id", "language")}
+        base = TTSRequest(text="x", **params)
+        base.resolve(voice).check(s.effective_max_chars)  # settings out of range fail now, not per file
+        items = [
+            {"path": x.path, "output": x.output, "chars": x.chars, "status": "skipped", "problem": x.problem}
+            for x in ins.scripts
+        ]
+        texts = {x.path: x.text for x in ins.scripts}
+        for it in items:
+            if not it["problem"]:
+                it["status"] = "queued"
+        db = get_db()
+
+        def work(job):
+            todo = [it for it in items if it["status"] == "queued"]
+            job.result = {"items": items, "zip": None}
+            audio: dict[str, dict] = {}  # script -> generated files on disk (kept out of the public result)
+            for n, it in enumerate(todo):
+                if job.cancel_event.is_set():
+                    break
+                it["status"] = "running"
+                text = texts[it["path"]]
+
+                def progress(p: float, msg: str, n=n, name=it["path"]):
+                    job.progress = min(0.99, (n + p) / len(todo))
+                    job.message = f"File {n + 1} of {len(todo)} · {name} · {msg}"
+
+                progress(0.0, "Starting")
+                hid = uuid.uuid4().hex
+                try:
+                    val = validate_text(text, body.language, voice["languages"])
+                    if not val.ok:
+                        raise errors.unsupported_text(val.errors)
+                    db.add_history(hid, text, body.language, body.voice_id, voice["name"], settings)
+                    it["history_id"] = hid
+                    db.update_history(hid, status="running")
+                    res = run_tts(TTSRequest(text=text, **params), progress=progress, cancel=job.cancel_event)
+                except Exception as e:  # noqa: BLE001 - one failed script must not stop the others
+                    from ..inference.pipeline import Cancelled
+
+                    if isinstance(e, Cancelled):
+                        it["status"] = "cancelled"
+                        if it.get("history_id"):
+                            db.update_history(hid, status="cancelled", error="Cancelled")
+                        break
+                    info = e if isinstance(e, errors.AppError) else errors.internal(e)
+                    it["status"], it["problem"] = "failed", info.info.description
+                    if it.get("history_id"):
+                        db.update_history(hid, status="failed", error=info.info.description)
+                    errorlog.record(info.to_dict(), source="engine", context=f"batch conversion: {it['path']}")
+                    continue
+                db.update_history(
+                    hid,
+                    status="done",
+                    files={k: _file_url(v) for k, v in res.files.items()},
+                    duration_s=res.duration_s,
+                    elapsed_s=res.elapsed_s,
+                    warnings=res.warnings,
+                )
+                audio[it["path"]] = res.files
+                it.update(
+                    status="done",
+                    duration_s=round(res.duration_s, 2),
+                    files={k: _file_url(v) for k, v in res.files.items()},
+                )
+            for it in items:
+                if it["status"] in ("queued", "running"):
+                    it["status"] = "cancelled"
+            done = [it for it in items if it["status"] == "done"]
+            if done:
+                job.message = "Packing the zip file"
+                name = batchmod.output_zip_name()
+                dest = s.output_dir / name
+                i = 2
+                while dest.exists():
+                    dest = s.output_dir / name.replace(".zip", f"-{i}.zip")
+                    i += 1
+                try:
+                    batchmod.build_output_zip(dest, [{**it, "paths": audio.get(it["path"])} for it in items])
+                except OSError as e:
+                    raise errors.storage_failed("the zip file", e) from e
+                job.result["zip"] = {"name": dest.name, "url": f"/api/batch-files/{dest.name}"}
+            (_batch_dir() / f"{batch_id}.zip").unlink(missing_ok=True)
+            job.result["summary"] = {
+                k: sum(1 for it in items if it["status"] == k) for k in ("done", "failed", "skipped", "cancelled")
+            }
+            if job.cancel_event.is_set():
+                job.message = "Cancelled"
+            return job.result
+
+        count = sum(1 for it in items if it["status"] == "queued")
+        job = get_jobs().submit("batch", work)
+        return {"job_id": job.id, "scripts": count}
+
+    @app.get("/api/batch-files/{name}")
+    def batch_file(name: str):
+        if not _BATCH_FILE.match(name):
+            raise errors.AppError(
+                "BAD_FILE_NAME", "Invalid file name", "The file name is not allowed.", category="input"
+            )
+        path = s.output_dir / name
+        if not path.is_file():
+            raise errors.not_found("This zip file")
+        return FileResponse(path, media_type="application/zip", filename=name)
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):

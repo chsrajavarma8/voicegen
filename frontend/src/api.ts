@@ -446,6 +446,13 @@ export const api = {
     fd.append("file", file);
     return request<{ saved: string }>("/api/recordings/upload", { method: "POST", body: fd });
   },
+  uploadBatch: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request<BatchUpload>("/api/batch", { method: "POST", body: fd });
+  },
+  startBatch: (batchId: string, p: BatchParams) => request<{ job_id: string; scripts: number }>(`/api/batch/${batchId}/start`, json("POST", p)),
+  discardBatch: (batchId: string) => request<{ ok: boolean }>(`/api/batch/${batchId}`, { method: "DELETE" }),
   processRecordings: () => request<Job>("/api/recordings/process", { method: "POST" }),
   createReferenceVoice: (body: unknown) => request<Voice>("/api/voices/reference", json("POST", body)),
   similarity: () => request<SimilarityTable>("/api/voices/similarity"),
@@ -453,6 +460,49 @@ export const api = {
   startTraining: (body: { gender: Gender; voice_name: string; epochs: number; batch_size: number }) =>
     request<{ job_id: string; run_id: string }>("/api/training/start", json("POST", body)),
 };
+
+export interface BatchScript {
+  path: string;
+  output: string;
+  chars: number;
+  problem: string | null;
+}
+export interface BatchUpload {
+  batch_id: string;
+  file_name: string;
+  scripts: BatchScript[];
+  ready: number;
+  total_chars: number;
+  ignored: string[];
+  ignored_count: number;
+  max_scripts: number;
+}
+export type BatchItemStatus = "queued" | "running" | "done" | "failed" | "skipped" | "cancelled";
+export interface BatchItem {
+  path: string;
+  output: string;
+  chars: number;
+  status: BatchItemStatus;
+  problem: string | null;
+  duration_s?: number;
+  files?: Record<string, string>;
+  history_id?: string;
+}
+export interface BatchResult {
+  items: BatchItem[];
+  zip: { name: string; url: string } | null;
+  summary?: Record<"done" | "failed" | "skipped" | "cancelled", number>;
+}
+export interface BatchParams {
+  voice_id: string;
+  language: string;
+  speed?: number;
+  pitch?: number;
+  volume?: number;
+  pause_ms?: number;
+  quality?: string;
+  formats: string[];
+}
 
 export interface SimilarityTable {
   voices: string[];

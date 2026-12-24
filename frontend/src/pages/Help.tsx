@@ -271,6 +271,10 @@ function Setup({ os }: { os: OS }) {
                 <>
                   <b>History</b> below the workspace keeps every result: search, play, download, reuse or delete.
                 </>,
+                <>
+                  Many scripts at once: put the <code>.txt</code> files (UTF-8) in a folder, zip it, switch Home to <b>Zip of scripts</b>, choose the zip and
+                  press <b>Convert</b>. <b>Download all</b> gives one zip of audio files with the same names.
+                </>,
               ]}
             />
           </div>
@@ -410,6 +414,18 @@ interface Problem {
 }
 
 const PROBLEMS: Problem[] = [
+  {
+    title: "A zip of scripts is refused, or some scripts are skipped",
+    keywords: "batch zip scripts txt skipped utf-8 encoding empty too long",
+    cause:
+      "Only .txt and .md files are read. A script is skipped when it is empty, not saved as UTF-8, or longer than 20,000 characters; the whole zip is refused when it is damaged, has no scripts, or holds more than 200 scripts or 50 MB of text.",
+    fix: (
+      <>
+        Open the skipped file in a text editor and save it with <b>UTF-8</b> encoding (Notepad: <b>Save as → Encoding: UTF-8</b>), split very long scripts into
+        several files, then zip the folder again. The reason for each script is shown next to it.
+      </>
+    ),
+  },
   {
     title: "“Windows protected your PC” when running the installer",
     os: "windows",

@@ -39,6 +39,8 @@ Version **V1.0.0** · Windows 10/11 and Ubuntu 22.04/24.04 (64-bit) · Licence G
   voice: pitch, speed, depth, warmth, brightness, expression, rhythm, pauses, pronunciation, speaker blending and
   speaking-style presets. Saved voices appear on Home and survive restarts.
 - **Home workspace** with generation **history** on the same page: search, play, download, reuse and delete.
+- **Batch conversion:** upload a `.zip` of text scripts and get every script spoken in one go, returned as a single
+  `.zip` of audio files named after the scripts (folders kept), with a per-script report.
 - **Export** to MP3, WAV and FLAC with loudness levelling and clipping protection.
 - **Errors section:** every problem is recorded with time, category, explanation, likely cause, technical details and
   a solution; one click copies a report. **Diagnostic checks** test the engine, voice models, components, folder
@@ -95,6 +97,23 @@ Other Linux distributions and macOS are not supported releases. The source versi
 5. Play the result on the waveform or download it. **Show the text as it was read** shows how numbers and
    abbreviations were spoken.
 6. **History** below the workspace lists every result: search, play, download, reuse the text, delete one or all.
+
+### Many scripts at once (zip)
+
+![Batch conversion of a zip of scripts](docs/screenshots/batch.png)
+
+1. Save each script as a `.txt` file (UTF-8; `.md` also works) and put them in a folder; sub-folders are fine.
+2. Zip the folder: Windows: right-click → **Send to → Compressed (zipped) folder**; Ubuntu: right-click →
+   **Compress… → .zip**.
+3. On **Home**, switch to **Zip of scripts**, choose the language, voice, adjustments and output formats, then choose
+   or drop the zip. VoiceGen lists every script and any problem (empty, not UTF-8, too long).
+4. Press **Convert N scripts**. Each script is converted in turn with progress; **Cancel** stops after the current
+   sentence. A script that fails is reported and the others continue.
+5. **Download all** gives one zip: `chapter1.txt` → `chapter1.mp3`, same folders, plus `VoiceGen-batch-report.csv`.
+   The zip is also saved in the output folder and every script is in History.
+
+Limits: up to 200 scripts, 20,000 characters each, 50 MB of text, 100 MB zip. Only `.txt` and `.md` files are read;
+anything else in the zip (programs, documents, images) is listed as ignored and never opened or run.
 
 **Settings** holds the defaults for Home, appearance, folders and the installed models. Everything is saved on your
 computer and kept after restarting and updating.

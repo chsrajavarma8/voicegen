@@ -26,6 +26,8 @@ No other software is needed: Python, Node.js, a browser or a terminal are not re
   section, each with its licence shown before download.
 - **Home:** text, language, voice, speed, pitch, volume and pauses; progress and cancel; waveform playback; MP3, WAV
   and FLAC. **History** on the same page: search, play, download, reuse, delete.
+- **Batch conversion:** upload a `.zip` of `.txt` scripts and download one `.zip` with an audio file for each script
+  (same names and folders) and a report; nothing inside the zip is ever executed.
 - **Voice Studio:** create, preview, save, edit, rename, duplicate and delete your own voices — speaker blending,
   pitch, voice depth, warmth and brightness, exact speed, expression, rhythm, takes, pauses, pronunciation. Saved
   voices appear on Home and persist across restarts.

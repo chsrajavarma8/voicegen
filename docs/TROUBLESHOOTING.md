@@ -15,6 +15,8 @@ The same answers are in the app under **Help → Troubleshooting** (searchable).
 | `ENGINE_TIMEOUT` / `ENGINE_EXITED` | The engine did not start | See *The speech engine did not start* below |
 | `ENGINE_CRASHED` | The engine stopped while running | Press **Restart engine**; run the checks if it repeats |
 | `BACKEND_UNREACHABLE` | The window cannot reach the engine | Wait and retry; restart VoiceGen |
+| `BATCH_ZIP_INVALID` | The zip is damaged, has no `.txt` scripts, or is over the limits | Zip the folder again; at most 200 scripts and 50 MB of text |
+| `BATCH_EXPIRED` | The uploaded zip was already converted or is older than 24 hours | Choose the zip file again |
 | `TEXT_UNSUPPORTED` | The text's script does not match the voice | Choose the matching language |
 | `VOICE_NOT_FOUND` | The voice was deleted or its model removed | Pick another voice or download it again in Flags |
 | `MODEL_MISSING` / `MODEL_LOAD_FAILED` | A voice model is missing or damaged | Remove and re-download in Flags; reinstall for included voices |

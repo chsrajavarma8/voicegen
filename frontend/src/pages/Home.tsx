@@ -15,6 +15,7 @@ import {
   type Voice,
 } from "../api";
 import { useApp } from "../App";
+import BatchPanel from "../components/Batch";
 import Waveform from "../components/Waveform";
 import {
   Badge,
@@ -27,6 +28,7 @@ import {
   PageHeader,
   ProgressBar,
   SectionTitle,
+  Segmented,
   Select,
   Slider,
   cx,
@@ -93,6 +95,7 @@ export default function Home() {
   const [pauseMs, setPauseMs] = useState(settings.pause_ms);
   const [quality, setQuality] = useState(settings.quality);
   const [formats, setFormats] = useState<string[]>(settings.formats);
+  const [mode, setMode] = useState<"text" | "batch">("text");
   const [job, setJob] = useState<Job<TTSResultData> | null>(null);
   const [error, setError] = useState<AppErrorInfo | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -301,7 +304,10 @@ export default function Home() {
 
   return (
     <div>
-      <PageHeader title="Home" description="Type or paste text, pick a language and voice, then generate speech. Everything runs on this computer." />
+      <PageHeader
+        title="Home"
+        description="Type or paste text – or upload a zip of scripts – pick a language and voice, then generate speech. Everything runs on this computer."
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-4">
@@ -320,77 +326,109 @@ export default function Home() {
               />
               <PreviewButton voice={voice} />
             </div>
+            <div className="mt-4">
+              <Segmented
+                label="Input"
+                value={mode}
+                onChange={(m) => {
+                  setMode(m);
+                  setError(null);
+                }}
+                options={[
+                  { value: "text", label: "Text" },
+                  { value: "batch", label: "Zip of scripts" },
+                ]}
+              />
+            </div>
             {voice?.license_warning && (
               <div className="mt-3">
                 <Notice tone="warn">{voice.license_warning}</Notice>
               </div>
             )}
 
-            <div className="mt-4">
-              <label htmlFor="text" className="sr-only">
-                Text
-              </label>
-              <textarea
-                id="text"
-                ref={textRef}
-                value={text}
-                maxLength={maxChars}
-                lang={language}
-                spellCheck={!INDIC.has(language)}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Type or paste the text you want to hear…"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !running) {
-                    e.preventDefault();
-                    generate();
-                  }
-                }}
-                className={cx("field scroll-area min-h-[220px] resize-y px-4 py-3 text-[15px] leading-relaxed", INDIC.has(language) && "indic")}
+            {mode === "batch" ? (
+              <BatchPanel
+                params={
+                  voice ? { voice_id: voice.id, language, speed, pitch, volume, pause_ms: pauseMs, quality, formats: formats.length ? formats : ["mp3"] } : null
+                }
+                disabled={running}
+                onError={setError}
+                onChanged={() => loadHistory()}
               />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
-                <span>Numbers, dates, times and currency amounts are read as words. Blank lines make paragraph pauses.</span>
-                <span className="flex items-center gap-1">
-                  {!isSample && config.samples[language] && (
-                    <Button size="sm" variant="ghost" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => setText(config.samples[language])}>
-                      Sample
-                    </Button>
-                  )}
-                  {text && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon={<X className="h-3.5 w-3.5" />}
-                      onClick={() => {
-                        setText("");
-                        textRef.current?.focus();
-                      }}
-                    >
-                      Clear
-                    </Button>
-                  )}
-                  <span className={cx("tabular-nums", text.length > maxChars * 0.95 && "text-warn")}>
-                    {text.length.toLocaleString()} / {maxChars.toLocaleString()}
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <Button variant="primary" size="lg" icon={<Wand2 className="h-4 w-4" />} onClick={generate} disabled={running || !voice} loading={running}>
-                {running ? "Generating" : "Generate speech"}
-              </Button>
-              {running && <Button onClick={cancel}>Cancel</Button>}
-              <span className="text-[12px] text-faint">Ctrl + Enter</span>
-              {running && job && (
-                <div className="min-w-[200px] flex-1">
-                  <ProgressBar value={job.progress} label={job.message} />
+            ) : (
+              <>
+                <div className="mt-4">
+                  <label htmlFor="text" className="sr-only">
+                    Text
+                  </label>
+                  <textarea
+                    id="text"
+                    ref={textRef}
+                    value={text}
+                    maxLength={maxChars}
+                    lang={language}
+                    spellCheck={!INDIC.has(language)}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Type or paste the text you want to hear…"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !running) {
+                        e.preventDefault();
+                        generate();
+                      }
+                    }}
+                    className={cx("field scroll-area min-h-[220px] resize-y px-4 py-3 text-[15px] leading-relaxed", INDIC.has(language) && "indic")}
+                  />
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                    <span>Numbers, dates, times and currency amounts are read as words. Blank lines make paragraph pauses.</span>
+                    <span className="flex items-center gap-1">
+                      {!isSample && config.samples[language] && (
+                        <Button size="sm" variant="ghost" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => setText(config.samples[language])}>
+                          Sample
+                        </Button>
+                      )}
+                      {text && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          icon={<X className="h-3.5 w-3.5" />}
+                          onClick={() => {
+                            setText("");
+                            textRef.current?.focus();
+                          }}
+                        >
+                          Clear
+                        </Button>
+                      )}
+                      <span className={cx("tabular-nums", text.length > maxChars * 0.95 && "text-warn")}>
+                        {text.length.toLocaleString()} / {maxChars.toLocaleString()}
+                      </span>
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                  <Button variant="primary" size="lg" icon={<Wand2 className="h-4 w-4" />} onClick={generate} disabled={running || !voice} loading={running}>
+                    {running ? "Generating" : "Generate speech"}
+                  </Button>
+                  {running && <Button onClick={cancel}>Cancel</Button>}
+                  <span className="text-[12px] text-faint">Ctrl + Enter</span>
+                  {running && job && (
+                    <div className="min-w-[200px] flex-1">
+                      <ProgressBar value={job.progress} label={job.message} />
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </section>
 
           {error && (
-            <ErrorCard error={error} version={config.version} onDismiss={() => setError(null)} onRetry={error.recoverable === false ? undefined : generate} />
+            <ErrorCard
+              error={error}
+              version={config.version}
+              onDismiss={() => setError(null)}
+              onRetry={error.recoverable === false || mode === "batch" ? undefined : generate}
+            />
           )}
           {warnings.map((w) => (
             <Notice key={w} tone="warn">
@@ -399,7 +437,7 @@ export default function Home() {
           ))}
           {job?.status === "cancelled" && <Notice tone="info">Generation cancelled. Nothing was saved.</Notice>}
 
-          {result && (
+          {result && mode === "text" && (
             <section className="panel animate-rise p-4" aria-labelledby="result-h">
               <SectionTitle id="result-h" aside={<Badge tone="ok">Ready</Badge>}>
                 Your audio

@@ -8,6 +8,11 @@ First release as **VoiceGen**, a desktop application for Windows and Ubuntu. The
 "OpenVoice Studio", a browser-based tool started with `python main.py`. Its functionality is preserved.
 
 ### Added
+- **Batch conversion (zip of scripts):** on Home, upload a `.zip` of `.txt`/`.md` scripts; VoiceGen lists them with
+  any problems, converts each with the chosen language, voice and settings, keeps going when one fails, and returns
+  one `.zip` of audio named after the scripts (folders kept) with `VoiceGen-batch-report.csv`. Every script is also
+  added to History. The zip is read in memory only, nothing in it is executed, and file counts, sizes, compression
+  ratio (zip bombs) and output names (no `..` or absolute paths) are checked.
 - **Ubuntu 22.04 / 24.04 packages:** a DEB package (installs to `/opt/VoiceGen` with a menu entry, icons, the
   `voicegen` command and the AppArmor profile Ubuntu 24.04 needs; `apt remove` uninstalls cleanly) and a portable
   AppImage. Data in `~/.config/VoiceGen`, caches in `~/.cache/VoiceGen`, audio in `~/Documents/VoiceGen`.
