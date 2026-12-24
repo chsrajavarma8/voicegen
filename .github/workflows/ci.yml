@@ -50,7 +50,8 @@ jobs:
           "$PY" -m ruff check .
           "$PY" -m ruff format --check .
       - name: Unit and API tests (pytest)
-        run: "$PY" -m pytest -q
+        run: |
+          "$PY" -m pytest -q
       - name: Build the interface
         run: cd frontend && npm ci --no-audit --no-fund && npm run build
       - name: Interface end-to-end tests (Playwright, Chromium)
