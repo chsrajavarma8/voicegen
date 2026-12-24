@@ -27,7 +27,7 @@ jobs:
   attach:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: voicegen-ubuntu-packages
           run-id: ${{ inputs.run_id }}

@@ -8,8 +8,8 @@ computer: no account, no cloud service, no telemetry.
 | System | File | Install |
 |---|---|---|
 | Windows 10/11, 64-bit | `VoiceGen-Setup-1.0.0.exe` (713,857,311 bytes) | Run it, choose “Only for me” (no admin rights). Unsigned: SmartScreen → **More info → Run anyway**. |
-| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` (about 713 MB) | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
-| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` (about 819 MB) | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
+| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` (747,097,676 bytes) | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
+| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` (858,159,507 bytes) | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
 
 SHA-256 of every file is in `SHA256SUMS.txt`. Windows installer:
 `5FA77A186907A34D1AEC02C3EC913F4FD3D67108969EA588A4A09158D3ADCB19`.

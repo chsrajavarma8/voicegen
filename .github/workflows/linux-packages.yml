@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Cache voice models
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: models
           key: models-${{ hashFiles('voicegen/models/registry.py') }}
@@ -40,7 +40,7 @@ jobs:
           dpkg-deb --contents desktop/release/voicegen_1.0.0_amd64.deb | grep -E 'applications|icons|voicegen-engine$|LICENSE|THIRD_PARTY' | head -20
           echo "Native libraries bundled with the engine (licence audit):"
           find desktop/dist-engine/voicegen-engine -name '*.so*' -printf '%f\n' | sed -E 's/\.cpython.*//' | sort -u
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: voicegen-ubuntu-packages
           path: |
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: voicegen-ubuntu-packages
           path: pkg
