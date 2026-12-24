@@ -8,11 +8,13 @@ computer: no account, no cloud service, no telemetry.
 | System | File | Install |
 |---|---|---|
 | Windows 10/11, 64-bit | `VoiceGen-Setup-1.0.0.exe` (713,842,236 bytes) | Run it, choose “Only for me” (no admin rights). Unsigned: SmartScreen → **More info → Run anyway**. |
-| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
-| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
+| Ubuntu 22.04/24.04, 64-bit | `voicegen_1.0.0_amd64.deb` (747,081,496 bytes) | `sudo apt install ./voicegen_1.0.0_amd64.deb` |
+| Ubuntu (portable) | `VoiceGen-1.0.0-x86_64.AppImage` (858,143,231 bytes) | `sudo apt install libfuse2t64` (24.04) or `libfuse2` (22.04), `chmod +x`, run |
 
 SHA-256 of every file is in `SHA256SUMS.txt`. Windows installer:
 `6240CB4761B0C448D0B0ECBD46E0E37A7842BBE250359C1BF346855F2EFD2AF4`.
+DEB: `7e26fa35a222c8fbfdc3f7e2cd43d78b937aa56ac83a133e92afffb19a017d17`.
+AppImage: `706b12d576933cea587bfc8d9f9cf1466ccdf2b70ac82657cd3750be15aeba87`.
 Verify with `Get-FileHash .\VoiceGen-Setup-1.0.0.exe -Algorithm SHA256` (Windows) or
 `sha256sum -c SHA256SUMS.txt --ignore-missing` (Ubuntu). Full instructions: [INSTALL.md](INSTALL.md).
 
@@ -41,10 +43,13 @@ No other software is needed: Python, Node.js, a browser or a terminal are not re
   and history surviving a restart, all 8 diagnostic checks passing, engine crash → restart prompt → recovery and the
   crash recorded in Errors, start in a bare environment without Python/Node on PATH, clean silent uninstall with user
   data kept. 115 backend tests and 10 interface tests pass.
-- **Ubuntu 22.04 and 24.04:** the DEB and AppImage are built on Ubuntu 22.04 and installed and tested on clean
-  Ubuntu 22.04 and 24.04 machines by the *Ubuntu packages* GitHub workflow (apt install, desktop entry validation,
-  start-up, speech, diagnostics, crash recovery, persistence, default folders, AppImage start, `apt remove`). The
-  packages attached to this release come from a run in which every one of those steps passed.
+- **Ubuntu 22.04 and 24.04 (x64):** the DEB and AppImage attached here were built on Ubuntu 22.04 and tested on
+  clean Ubuntu 22.04 and 24.04 GitHub Actions machines (with Ubuntu 24.04's AppArmor user-namespace restriction
+  switched on), in workflow run 51533239437: checksums, `apt install`, desktop entry validation, start-up (about
+  1.5 s), speech generation, 7 of 8 diagnostic checks passing (the audio-device check warns because the test machines
+  have no sound card), engine crash recovery, custom voice and history surviving a restart, default folders,
+  AppImage start with the sandbox, and `apt remove` keeping user data. Backend tests also pass on Ubuntu 24.04 in CI.
+  These are virtual machines without a screen or speakers; no physical Ubuntu desktop was tested.
 
 ## Good to know
 
@@ -58,8 +63,8 @@ No other software is needed: Python, Node.js, a browser or a terminal are not re
 
 - The Windows installer is not code-signed (SmartScreen prompt). The build is ready for a certificate.
 - Windows 10 was not tested (no Windows 10 machine was available); Windows 11 was.
-- On Ubuntu 24.04 the AppImage may need `--no-sandbox` because of the user-namespace restriction; the DEB package
-  installs the AppArmor profile and is recommended.
+- The AppImage started with its sandbox in testing. If it does not start on your system, run it with `--no-sandbox`;
+  the DEB package installs the AppArmor profile and is recommended.
 - The first start after installing can take up to a minute while the system scans the new files. In one of four
   Windows runs of the crash-recovery test, the first generation after the engine restart on a freshly installed copy
   timed out; the other three runs passed and it could not be reproduced.
